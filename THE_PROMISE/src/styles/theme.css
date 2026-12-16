@@ -1,0 +1,450 @@
+:root {
+  /* Paleta institucional */
+  --color-hope-red: #E53625;
+  --color-space-blue: #18222A;
+  --color-white: #FFFFFF;
+  --color-champagne-gold: #C9A45C;
+
+  /* Derivados de la paleta */
+  --color-red-button: color-mix(in srgb, var(--color-hope-red) 90%, black);
+  --color-red-hover: color-mix(in srgb, var(--color-hope-red) 78%, black);
+  --bg-surface: color-mix(in srgb, var(--color-space-blue) 92%, white);
+  --border-gold: color-mix(in srgb, var(--color-champagne-gold) 45%, transparent);
+  --border-input: color-mix(in srgb, var(--color-white) 30%, transparent);
+  --text-muted: color-mix(in srgb, var(--color-white) 65%, transparent);
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background-color: var(--color-space-blue);
+  background-image:
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--color-champagne-gold) 18%, transparent), transparent 55%),
+    radial-gradient(circle at 15% 85%, color-mix(in srgb, var(--color-hope-red) 14%, transparent), transparent 45%),
+    radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--color-champagne-gold) 12%, transparent), transparent 45%);
+  color: var(--color-white);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* =========================================================
+   LOGIN / CAMBIO DE CONTRASEÑA
+   ========================================================= */
+
+.auth-card {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100% - 2rem, 420px);
+  margin: clamp(2rem, 8vh, 4.5rem) auto;
+  padding: clamp(1.75rem, 6vw, 2.35rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+  border-top: 3px solid var(--color-champagne-gold);
+  border-radius: 14px;
+  box-shadow:
+    0 24px 48px -24px rgb(0 0 0 / 0.75),
+    0 0 0 1px color-mix(in srgb, var(--color-champagne-gold) 12%, transparent);
+  color: var(--color-white);
+}
+
+.auth-card::before {
+  content: "✦ 🎄 ✦";
+  display: block;
+  text-align: center;
+  font-size: 0.85rem;
+  letter-spacing: 0.35rem;
+  color: var(--color-champagne-gold);
+  margin-bottom: -0.25rem;
+}
+
+.auth-card *,
+.auth-card *::before,
+.auth-card *::after {
+  box-sizing: border-box;
+}
+
+.auth-title,
+.auth-subtitle {
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.auth-title {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  color: var(--color-white);
+}
+
+.auth-subtitle {
+  margin-top: -0.35rem;
+  margin-bottom: 0.5rem;
+  color: var(--color-champagne-gold);
+  font-size: 0.9rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+.auth-card input:not([type="checkbox"], [type="radio"]) {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.75rem 0.9rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--color-white);
+  background-color: var(--color-space-blue);
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.auth-card input::placeholder {
+  color: var(--text-muted);
+}
+
+.auth-card input:hover:not(:disabled, :focus) {
+  border-color: var(--color-champagne-gold);
+}
+
+.auth-card input:focus-visible {
+  outline: 2px solid transparent;
+  border-color: var(--color-champagne-gold);
+  box-shadow: 0 0 0 3px var(--border-gold);
+}
+
+.auth-card input[aria-invalid="true"] {
+  border-color: var(--color-hope-red);
+}
+
+.auth-card input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-card input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-white);
+  -webkit-box-shadow: 0 0 0 100px var(--color-space-blue) inset;
+  caret-color: var(--color-white);
+}
+
+.auth-card button {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.35rem;
+  padding: 0.85rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-white);
+  background: linear-gradient(180deg, var(--color-hope-red), var(--color-red-button));
+  border: 1px solid color-mix(in srgb, var(--color-champagne-gold) 35%, transparent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, transform 0.1s, box-shadow 0.15s;
+}
+
+.auth-card button:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--color-hope-red), var(--color-red-hover));
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--color-hope-red) 75%, transparent);
+}
+
+.auth-card button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.auth-card button:focus-visible {
+  outline: 2px solid var(--color-champagne-gold);
+  outline-offset: 3px;
+}
+
+.auth-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   DASHBOARD DEL ADMINISTRADOR / INVITADO
+   ========================================================= */
+
+.admin-shell {
+  min-height: 100vh;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  box-sizing: border-box;
+}
+
+.admin-shell *,
+.admin-shell *::before,
+.admin-shell *::after {
+  box-sizing: border-box;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1.35rem 1.6rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--bg-surface), color-mix(in srgb, var(--color-hope-red) 14%, var(--bg-surface)));
+  border: 1px solid var(--border-gold);
+  border-top: 3px solid var(--color-champagne-gold);
+  box-shadow: 0 18px 36px -22px rgb(0 0 0 / 0.75);
+}
+
+.admin-kicker {
+  display: inline-block;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-champagne-gold);
+  margin-bottom: 0.25rem;
+}
+
+.admin-header h1 {
+  margin: 0;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  line-height: 1.2;
+}
+
+.admin-meta {
+  margin: 0.35rem 0 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.panel-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+  border-top: 3px solid color-mix(in srgb, var(--color-champagne-gold) 70%, transparent);
+  border-radius: 14px;
+  padding: clamp(1.25rem, 3.5vw, 1.85rem);
+  box-shadow: 0 20px 40px -24px rgb(0 0 0 / 0.75);
+}
+
+.panel-card h2 {
+  margin: 0 0 1.1rem;
+  font-size: 1.25rem;
+  color: var(--color-white);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.panel-card h2::before {
+  content: "✦";
+  color: var(--color-champagne-gold);
+  font-size: 1rem;
+}
+
+.guest-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 1rem;
+}
+
+.panel-card input {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.75rem 0.95rem;
+  font: inherit;
+  font-size: 0.98rem;
+  color: var(--color-white);
+  background-color: var(--color-space-blue);
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.panel-card input::placeholder {
+  color: var(--text-muted);
+}
+
+.panel-card input:focus-visible {
+  outline: none;
+  border-color: var(--color-champagne-gold);
+  box-shadow: 0 0 0 3px var(--border-gold);
+}
+
+.btn-primary {
+  min-height: 2.95rem;
+  padding: 0.75rem 1.2rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-white);
+  background: linear-gradient(180deg, var(--color-hope-red), var(--color-red-button));
+  border: 1px solid color-mix(in srgb, var(--color-champagne-gold) 35%, transparent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  min-height: 2.75rem;
+  padding: 0.65rem 1.05rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--color-space-blue);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--color-champagne-gold) 85%, white), var(--color-champagne-gold));
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.1s;
+}
+
+.btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.btn-outline {
+  min-height: 2.65rem;
+  padding: 0.6rem 0.95rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--color-white);
+  background-color: transparent;
+  border: 1px solid var(--border-gold);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--color-champagne-gold) 14%, transparent);
+  border-color: var(--color-champagne-gold);
+}
+
+.btn-danger {
+  min-height: 2.65rem;
+  padding: 0.6rem 0.9rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: #ffb0a8;
+  background-color: color-mix(in srgb, var(--color-hope-red) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-hope-red) 50%, transparent);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: var(--color-hope-red);
+  color: var(--color-white);
+}
+
+.invite-result-box {
+  margin-top: 1.35rem;
+  padding: 1.25rem;
+  border-radius: 12px;
+  background-color: var(--color-space-blue);
+  border: 1px dashed var(--color-champagne-gold);
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.invite-qr-frame {
+  background-color: var(--color-white);
+  padding: 0.65rem;
+  border-radius: 10px;
+  border: 2px solid var(--color-champagne-gold);
+  line-height: 0;
+}
+
+.invite-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+  min-width: 220px;
+}
+
+.temp-pass-badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
+  background-color: color-mix(in srgb, var(--color-champagne-gold) 18%, transparent);
+  border: 1px solid var(--border-gold);
+  color: var(--color-champagne-gold);
+  font-family: monospace;
+  font-size: 1rem;
+}
+
+.guest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.guest-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem 1.15rem;
+  border-radius: 10px;
+  background-color: var(--color-space-blue);
+  border: 1px solid color-mix(in srgb, var(--color-white) 10%, transparent);
+}
+
+.guest-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-right: 0.4rem;
+}
+
+.status-paid {
+  background-color: color-mix(in srgb, #2ecc71 20%, transparent);
+  color: #7ef2ad;
+  border: 1px solid color-mix(in srgb, #2ecc71 45%, transparent);
+}
+
+.status-pending {
+  background-color: color-mix(in srgb, var(--color-hope-red) 22%, transparent);
+  color: #ff9488;
+  border: 1px solid color-mix(in srgb, var(--color-hope-red) 45%, transparent);
+}
+
+.status-ticket {
+  background-color: color-mix(in srgb, var(--color-champagne-gold) 18%, transparent);
+  color: var(--color-champagne-gold);
+  border: 1px solid var(--border-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card *,
+  .admin-shell * {
+    transition: none !important;
+  }
+}
