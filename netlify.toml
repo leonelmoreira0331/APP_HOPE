@@ -1,0 +1,4 @@
+[build]
+  base = "THE_PROMISE"
+  command = "npm ci --include=dev --no-audit --no-fund && npm run build"
+  publish = "dist"
