@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import { supabase } from "../../services/supabase";
-import quitoLogo from "../assets/Quito_05 Logo.png";
+import quitoLogo from "../../assets/Quito_05 Logo.png";
 import "./Login.css";
 
 const REMEMBERED_EMAIL_KEY = "the_promise_remembered_email";
