@@ -1,112 +1,202 @@
-import { useState } from 'react';
-import { supabase } from '../../services/supabase';
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
+import { supabase } from "../../services/supabase";
+import quitoLogo from "C:/Users/PC/Desktop/APP_HOPE/THE_PROMISE/src/assets/Quito_05 Logo.png";
+import "./Login.css";
 
-export default function Login({ onSuccess }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [needsPasswordChange, setNeedsPasswordChange] = useState(false);
-  const [error, setError] = useState('');
+const REMEMBERED_EMAIL_KEY = "the_promise_remembered_email";
+
+export default function Login() {
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+  const [infoMsg, setInfoMsg] = useState("");
 
-  const handleLogin = async (e) => {
+  useEffect(() => {
+    const savedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY);
+    if (savedEmail) {
+      setEmail(savedEmail);
+      setRememberMe(true);
+    }
+  }, []);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setErrorMsg("");
+    setInfoMsg("");
     setLoading(true);
 
-    const { data, error: signInError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (signInError) {
+      if (error) {
+        setErrorMsg("Correo o contraseña incorrectos. Verifica tus datos.");
+        return;
+      }
+
+      if (rememberMe) {
+        localStorage.setItem(REMEMBERED_EMAIL_KEY, email.trim());
+      } else {
+        localStorage.removeItem(REMEMBERED_EMAIL_KEY);
+      }
+
+      navigate("/admin", { replace: true });
+    } catch {
+      setErrorMsg("No se pudo conectar con el servidor. Intenta de nuevo.");
+    } finally {
       setLoading(false);
-      setError('Correo o contraseña incorrectos.');
-      return;
     }
-
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', data.user.id)
-      .single();
-
-    setLoading(false);
-
-    if (profile?.must_change_password) {
-      setNeedsPasswordChange(true);
-      return;
-    }
-
-    onSuccess?.();
   };
 
-  const handleChangePassword = async (e) => {
+  const handleForgotPassword = async (e) => {
     e.preventDefault();
-    setError('');
-    setLoading(true);
+    setErrorMsg("");
+    setInfoMsg("");
 
-    const { error: updateErr } = await supabase.auth.updateUser({ password: newPassword });
-    if (updateErr) {
-      setLoading(false);
-      setError(updateErr.message);
+    if (!email.trim()) {
+      setErrorMsg("Escribe primero tu correo electrónico para enviarte el enlace.");
       return;
     }
 
-    const { data: { user } } = await supabase.auth.getUser();
-    await supabase
-      .from('profiles')
-      .update({ must_change_password: false })
-      .eq('id', user.id);
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/login`,
+      });
 
-    setLoading(false);
-    setNeedsPasswordChange(false);
-    onSuccess?.();
+      if (error) {
+        setErrorMsg("No se pudo enviar el correo de recuperación.");
+        return;
+      }
+
+      setInfoMsg("Te enviamos un enlace para restablecer tu contraseña.");
+    } finally {
+      setLoading(false);
+    }
   };
-
-  if (needsPasswordChange) {
-    return (
-      <form onSubmit={handleChangePassword} className="auth-card">
-        <span className="auth-subtitle">SEGURIDAD DE CUENTA</span>
-        <h2 className="auth-title">Cambia tu contraseña temporal</h2>
-        <input
-          type="password"
-          placeholder="Nueva contraseña (mín. 6 caracteres)"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          minLength={6}
-          required
-        />
-        {error && <p style={{ color: 'var(--color-hope-red)', fontSize: '0.9rem' }}>{error}</p>}
-        <button type="submit" disabled={loading}>
-          {loading ? 'Guardando...' : 'Guardar contraseña'}
-        </button>
-      </form>
-    );
-  }
 
   return (
-    <form onSubmit={handleLogin} className="auth-card">
-      <span className="auth-subtitle">THE PROMISE</span>
-      <h1 className="auth-title">Christmas Night</h1>
-      <input
-        type="email"
-        placeholder="Correo electrónico"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-      />
-      <input
-        type="password"
-        placeholder="Contraseña"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
-        required
-      />
-      {error && <p style={{ color: 'var(--color-hope-red)', fontSize: '0.9rem' }}>{error}</p>}
-      <button type="submit" disabled={loading}>
-        {loading ? 'Ingresando...' : 'Iniciar sesión'}
-      </button>
-    </form>
+    <main className="login-page">
+      <div className="login-bokeh" aria-hidden="true">
+        <span className="bokeh-dot bokeh-1" />
+        <span className="bokeh-dot bokeh-2" />
+        <span className="bokeh-dot bokeh-3" />
+        <span className="bokeh-dot bokeh-4" />
+      </div>
+
+      <section className="login-card" aria-label="Iniciar sesión">
+        <header className="login-header">
+          <div className="login-brand-icon">
+            <img
+              src={quitoLogo}
+              alt="Logo HOPE Quito"
+              className="login-logo-img"
+            />
+          </div>
+          <p className="login-eyebrow">THE PROMISE</p>
+          <h1 className="login-title">Christmas Night</h1>
+          <p className="login-subtitle">Iniciar sesión para acceder al evento</p>
+        </header>
+
+        <form className="login-form" onSubmit={handleSubmit} noValidate>
+          {errorMsg && (
+            <div className="login-alert login-alert--error" role="alert">
+              {errorMsg}
+            </div>
+          )}
+
+          {infoMsg && (
+            <div className="login-alert login-alert--info" role="status">
+              {infoMsg}
+            </div>
+          )}
+
+          <div className="login-field">
+            <label htmlFor="login-email">Correo electrónico</label>
+            <div className="login-input-wrap">
+              <Mail className="login-input-icon" size={17} />
+              <input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                placeholder="tu@correo.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="login-field">
+            <label htmlFor="login-password">Contraseña</label>
+            <div className="login-input-wrap">
+              <Lock className="login-input-icon" size={17} />
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                autoComplete="current-password"
+                placeholder="••••••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                className="login-toggle-pass"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+              >
+                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+              </button>
+            </div>
+          </div>
+
+          <div className="login-meta">
+            <label className="login-checkbox">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+              />
+              <span>Recordarme</span>
+            </label>
+
+            <button
+              type="button"
+              className="login-link-btn"
+              onClick={handleForgotPassword}
+              disabled={loading}
+            >
+              ¿Olvidaste tu contraseña?
+            </button>
+          </div>
+
+          <button type="submit" className="login-submit" disabled={loading}>
+            {loading ? (
+              <>
+                <Loader2 className="login-spinner" size={18} />
+                <span>Ingresando...</span>
+              </>
+            ) : (
+              "Iniciar sesión"
+            )}
+          </button>
+        </form>
+
+        <footer className="login-footer">
+          <p>Acceso exclusivo para invitados y equipo</p>
+          <span>THE PROMISE · 2026</span>
+        </footer>
+      </section>
+    </main>
   );
 }
