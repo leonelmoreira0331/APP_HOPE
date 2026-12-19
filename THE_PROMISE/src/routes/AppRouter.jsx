@@ -36,6 +36,72 @@ function writeInviteCache(map) {
   }
 }
 
+function normalizeScanResponse(res) {
+  if (!res) {
+    return {
+      kind: 'denied',
+      title: 'ACCESO DENEGADO',
+      reason: 'No se recibió respuesta al validar el QR.',
+      guest: null,
+    };
+  }
+
+  const rawText = `${res.reason || ''} ${res.message || ''} ${res.status || ''}`.toLowerCase();
+  const paymentStatus = (res.payment?.status || res.payment_status || '').toLowerCase();
+  const ticketStatus = (res.ticket?.status || res.ticket_status || '').toLowerCase();
+
+  const isAlreadyUsed =
+    res.already_used === true ||
+    ticketStatus === 'used' ||
+    rawText.includes('used') ||
+    rawText.includes('utilizad') ||
+    rawText.includes('ya fue') ||
+    rawText.includes('ya lo usaron');
+
+  const isUnpaid =
+    res.unpaid === true ||
+    paymentStatus === 'pending' ||
+    paymentStatus === 'unpaid' ||
+    rawText.includes('pending') ||
+    rawText.includes('unpaid') ||
+    rawText.includes('no pagad') ||
+    rawText.includes('pago pendiente');
+
+  if (res.allowed && !isAlreadyUsed && !isUnpaid) {
+    return {
+      kind: 'allowed',
+      title: 'ACCESO PERMITIDO',
+      reason: res.reason || 'Entrada válida y pagada.',
+      guest: res.guest || null,
+    };
+  }
+
+  if (isAlreadyUsed) {
+    return {
+      kind: 'used',
+      title: 'QR YA UTILIZADO',
+      reason: res.reason || 'Esta entrada ya fue utilizada anteriormente.',
+      guest: res.guest || null,
+    };
+  }
+
+  if (isUnpaid) {
+    return {
+      kind: 'unpaid',
+      title: 'ENTRADA NO PAGADA',
+      reason: res.reason || 'El invitado aún tiene el pago pendiente.',
+      guest: res.guest || null,
+    };
+  }
+
+  return {
+    kind: 'denied',
+    title: 'ACCESO DENEGADO',
+    reason: res.reason || res.message || 'Código QR no válido.',
+    guest: res.guest || null,
+  };
+}
+
 function QrScannerCard({ onCheckInSuccess }) {
   const [cameraActive, setCameraActive] = useState(false);
   const [cameraError, setCameraError] = useState('');
@@ -53,16 +119,26 @@ function QrScannerCard({ onCheckInSuccess }) {
     setCameraError('');
     try {
       const res = await validateAndCheckInQr(clean);
-      setScanResult(res);
-      if (res.allowed) {
+      const normalized = normalizeScanResponse(res);
+      setScanResult(normalized);
+
+      if (normalized.kind === 'unpaid') {
+        window.alert(`⚠️ ENTRADA NO PAGADA\n${normalized.reason}`);
+      } else if (normalized.kind === 'used') {
+        window.alert(`🚫 QR YA UTILIZADO\n${normalized.reason}`);
+      } else if (normalized.kind === 'allowed') {
         setManualToken('');
         await onCheckInSuccess?.();
       }
     } catch (err) {
+      const msg = err?.message || 'Error al validar el código QR.';
       setScanResult({
-        allowed: false,
-        reason: err.message || 'Error al validar el código QR.',
+        kind: 'denied',
+        title: 'ACCESO DENEGADO',
+        reason: msg,
+        guest: null,
       });
+      window.alert(`❌ ERROR AL VALIDAR QR\n${msg}`);
     } finally {
       setChecking(false);
     }
@@ -144,16 +220,11 @@ function QrScannerCard({ onCheckInSuccess }) {
 
       {scanResult && (
         <div
-          className={`scan-result-box ${
-            scanResult.allowed ? 'scan-result-box--allowed' : 'scan-result-box--denied'
-          }`}
+          role="alert"
+          className={`scan-result-box scan-result-box--${scanResult.kind}`}
         >
-          <strong
-            style={{
-              color: scanResult.allowed ? '#4ade80' : '#f87171',
-            }}
-          >
-            {scanResult.allowed ? 'ACCESO PERMITIDO' : 'ACCESO DENEGADO'}
+          <strong className="scan-result-title">
+            {scanResult.title}
           </strong>
           <span className="admin-meta">{scanResult.reason}</span>
           {scanResult.guest && (
