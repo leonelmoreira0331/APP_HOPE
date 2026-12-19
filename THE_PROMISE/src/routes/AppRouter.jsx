@@ -14,7 +14,7 @@ import {
   getMyGuestTicket,
   validateAndCheckInQr,
 } from '../services/guestService';
-import quitoLogo from 'C:/Users/PC/Desktop/APP_HOPE/THE_PROMISE/src/assets/Quito_10 Mark.png';
+import quitoLogo from '../assets/Quito_10 Mark.png';
 import '../pages/auth/AdminDashboard.css';
 
 const INVITE_CACHE_KEY = 'the_promise_guest_invites_v1';
